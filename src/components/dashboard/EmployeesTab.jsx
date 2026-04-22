@@ -1,4 +1,5 @@
 import React from 'react';
+import './EmployeesTab.css';
 
 const EmployeesTab = ({ setActiveTab, actualEmployees, employeeError }) => {
   return (

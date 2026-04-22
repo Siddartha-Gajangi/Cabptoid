@@ -1,4 +1,5 @@
 import React from 'react';
+import './NotificationsTab.css';
 
 const NotificationsTab = () => {
   return (

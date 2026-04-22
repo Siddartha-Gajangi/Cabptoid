@@ -3,6 +3,7 @@ import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend
 } from 'recharts';
+import './DashboardOverview.css';
 
 const DashboardOverview = ({
   totalTasks,
@@ -58,7 +59,8 @@ const DashboardOverview = ({
           </div>
           <div className="kpi-info">
             <h3>My Salary</h3>
-            <p>$4,500</p>
+            <p>
+              ₹4,50,000</p>
           </div>
         </div>
 

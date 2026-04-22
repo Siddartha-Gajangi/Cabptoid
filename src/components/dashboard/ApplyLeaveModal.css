@@ -1,0 +1,4 @@
+/* ApplyLeaveModal Specific Styles */
+.modal-content.glass {
+  max-width: 550px;
+}

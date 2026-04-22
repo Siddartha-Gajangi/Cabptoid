@@ -1,4 +1,5 @@
 import React from 'react';
+import './TopHeader.css';
 
 const TopHeader = ({ isProfileOpen, setIsProfileOpen, setActiveTab, handleSignOut, currentUser, loginUsername }) => {
   // Extracting Initials for Avatar

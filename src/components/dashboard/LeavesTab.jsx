@@ -1,4 +1,5 @@
 import React from 'react';
+import './LeavesTab.css';
 
 const LeavesTab = ({
   setActiveTab,

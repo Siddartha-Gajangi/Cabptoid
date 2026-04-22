@@ -1,4 +1,5 @@
 import React from 'react';
+import './TaskModal.css';
 
 const TaskModal = ({ 
   isAddingTask, 

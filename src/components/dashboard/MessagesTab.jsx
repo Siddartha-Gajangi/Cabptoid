@@ -1,4 +1,5 @@
 import React from 'react';
+import './MessagesTab.css';
 
 const MessagesTab = () => {
   return (

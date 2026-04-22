@@ -1,4 +1,5 @@
 import React from 'react';
+import './TasksTab.css';
 
 const TasksTab = ({ tasks, setActiveTab, handleEditTask }) => {
   return (

@@ -1,4 +1,5 @@
 import React from 'react';
+import './CameraModal.css';
 
 const CameraModal = ({ 
   showCamera, 

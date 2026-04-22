@@ -1,0 +1,109 @@
+/* DashboardOverview Specific Styles */
+
+.chart-placeholder {
+  flex: 1;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  gap: 1rem;
+}
+
+.kpi-card:nth-child(1) { animation-delay: 0.1s; }
+.kpi-card:nth-child(2) { animation-delay: 0.2s; }
+.kpi-card:nth-child(3) { animation-delay: 0.3s; }
+.kpi-card:nth-child(4) { animation-delay: 0.4s; }
+.kpi-card:nth-child(5) { animation-delay: 0.5s; }
+.kpi-card:nth-child(6) { animation-delay: 0.6s; }
+.kpi-card:nth-child(7) { animation-delay: 0.7s; }
+.kpi-card:nth-child(8) { animation-delay: 0.8s; }
+
+/* Dynamic Overview Layout */
+.dynamic-stats-container {
+  display: grid;
+  grid-template-columns: 200px 1fr 1.2fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  align-items: stretch;
+}
+
+.stats-kpi-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.kpi-card.mini {
+  padding: 1rem 1.25rem;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 70px;
+}
+
+.kpi-icon-small {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpi-icon-small.opened { background: rgba(234, 179, 8, 0.1); }
+.kpi-icon-small.done { background: rgba(16, 185, 129, 0.1); }
+.kpi-icon-small.due { background: rgba(239, 68, 68, 0.1); }
+
+.kpi-info-compact h3 {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.1rem;
+}
+
+.kpi-info-compact p {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.chart-card.pie-summary,
+.chart-card.trend-summary {
+  min-height: 320px;
+  justify-content: space-between;
+}
+
+.chart-card h3 {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.chart-wrapper {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tooltip custom styling for Recharts */
+.recharts-tooltip-wrapper { outline: none; }
+.recharts-default-legend { font-size: 12px !important; color: #94a3b8 !important; }
+
+@media (max-width: 1200px) {
+  .dynamic-stats-container { grid-template-columns: 1fr 1fr; }
+  .stats-kpi-column { grid-column: span 2; flex-direction: row; }
+}
+
+@media (max-width: 768px) {
+  .dynamic-stats-container { grid-template-columns: 1fr; }
+  .stats-kpi-column { grid-column: span 1; flex-direction: column; }
+}
