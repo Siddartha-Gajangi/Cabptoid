@@ -20,6 +20,16 @@ const AttendanceTab = ({
     return localStorage.getItem("userId") || String(currentUserId);
   };
 
+  const getCurrentTime = () => {
+    const now = new Date();
+    return now.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    });
+  };
+
   const onPunchIn = async () => {
     if (propHandlePunchIn) {
       propHandlePunchIn();
@@ -36,6 +46,7 @@ const AttendanceTab = ({
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setLocalIsPunchedIn(true);
+      setLocalPunchInTime(getCurrentTime());
       alert("Punched in successfully!");
     } catch (err) {
       alert(`Error: ${err.message}`);
@@ -60,6 +71,7 @@ const AttendanceTab = ({
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setLocalIsPunchedIn(false);
+      setLocalPunchOutTime(getCurrentTime());
       alert("Punched out successfully!");
     } catch (err) {
       alert(`Error: ${err.message}`);
@@ -93,7 +105,7 @@ const AttendanceTab = ({
           </div>
           <div style={{ textAlign: "right" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Shift Status</span>
-            <span style={{ 
+            <span style={{
               background: (propIsPunchedIn ?? localIsPunchedIn) ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
               color: (propIsPunchedIn ?? localIsPunchedIn) ? "#10b981" : "#ef4444",
               padding: "4px 12px",
@@ -149,22 +161,22 @@ const AttendanceTab = ({
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
           <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.25rem", fontSize: "0.8rem" }}>First Punch</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchInTime || localPunchInTime || "--:--"}</span>
+            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchInTime || localPunchInTime || "--:--:--"}</span>
           </div>
           <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.25rem", fontSize: "0.8rem" }}>Last Punch</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchOutTime || localPunchOutTime || "--:--"}</span>
+            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchOutTime || localPunchOutTime || "--:--:--"}</span>
           </div>
         </div>
       </div>
 
       <div className="attendance-history">
         <h3 style={{ fontSize: "1.25rem", marginBottom: "1.5rem" }}>Monthly Activity</h3>
-        <div style={{ 
-          background: "rgba(30, 41, 59, 0.4)", 
-          borderRadius: "16px", 
-          overflow: "hidden", 
-          border: "1px solid rgba(255,255,255,0.05)" 
+        <div style={{
+          background: "rgba(30, 41, 59, 0.4)",
+          borderRadius: "16px",
+          overflow: "hidden",
+          border: "1px solid rgba(255,255,255,0.05)"
         }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
             <thead>
@@ -182,16 +194,16 @@ const AttendanceTab = ({
                   <td style={{ padding: "16px 20px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                       {record.punchInImage && (
-                        <img 
-                          src={`/${record.punchInImage}`} 
-                          alt="In" 
+                        <img
+                          src={`/${record.punchInImage}`}
+                          alt="In"
                           style={{ width: "30px", height: "30px", borderRadius: "4px", objectFit: "cover", border: "1px solid rgba(255,255,255,0.1)" }}
                         />
                       )}
-                      {record.punchIn || "--:--"}
+                      {record.punchIn || "--:--:--"}
                     </div>
                   </td>
-                  <td style={{ padding: "16px 20px" }}>{record.punchOut || "--:--"}</td>
+                  <td style={{ padding: "16px 20px" }}>{record.punchOut || "--:--:--"}</td>
                   <td style={{ padding: "16px 20px" }}>
                     <span style={{
                       padding: "4px 10px",
