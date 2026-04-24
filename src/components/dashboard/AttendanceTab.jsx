@@ -16,54 +16,89 @@ const AttendanceTab = ({
   const [localPunchInTime, setLocalPunchInTime] = useState(propPunchInTime || "");
   const [localPunchOutTime, setLocalPunchOutTime] = useState(propPunchOutTime || "");
 
-  // Safe helper to get the ID
-  const getEmpId = () => {
-    return localStorage.getItem("userId") || String(currentUserId);
+  const getCurrentTime = () => {
+    const now = new Date();
+    return now.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    });
   };
 
+  // ✅ PUNCH IN (FIXED)
   const onPunchIn = async () => {
     if (propHandlePunchIn) {
       propHandlePunchIn();
       return;
     }
-    // Fallback if prop not handled
+
     try {
       setLoading(true);
-      const empId = getEmpId();
+
       const token = localStorage.getItem('token');
+
+      if (!token) {
+        throw new Error("User not authenticated. Please login again.");
+      }
+
       const res = await axios.post(
-        `/attendance/punchin/${empId}`,
-        { employeeId: empId, image: "" },
-        { headers: { Authorization: `Bearer ${token}` } }
+        `/attendance/punchin`,   // ✅ FIXED (no empId)
+        { image: "" },           // ✅ FIXED (no employeeId)
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        }
       );
+
       setLocalIsPunchedIn(true);
+      setLocalPunchInTime(getCurrentTime());
       alert("Punched in successfully!");
+
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      console.error(err);
+      alert(`Error: ${err.response?.data?.message || err.message}`);
     } finally {
       setLoading(false);
     }
   };
 
+  // ✅ PUNCH OUT (FIXED)
   const onPunchOut = async () => {
     if (propHandlePunchOut) {
       propHandlePunchOut();
       return;
     }
-    // Fallback if prop not handled
+
     try {
       setLoading(true);
-      const empId = getEmpId();
+
       const token = localStorage.getItem('token');
+
+      if (!token) {
+        throw new Error("User not authenticated. Please login again.");
+      }
+
       const res = await axios.post(
-        `/attendance/punchout/${empId}`,
-        { employeeId: empId, image: "" },
-        { headers: { Authorization: `Bearer ${token}` } }
+        `/attendance/punchout`,   // ✅ FIXED
+        { image: "" },            // ✅ FIXED
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        }
       );
+
       setLocalIsPunchedIn(false);
+      setLocalPunchOutTime(getCurrentTime());
       alert("Punched out successfully!");
+
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      console.error(err);
+      alert(`Error: ${err.response?.data?.message || err.message}`);
     } finally {
       setLoading(false);
     }
@@ -89,12 +124,15 @@ const AttendanceTab = ({
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Live Session ID</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "600" }}>{getEmpId()}</span>
+            <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Logged User</span>
+            <span style={{ fontSize: "1.1rem", fontWeight: "600" }}>
+              {localStorage.getItem("username")}
+            </span>
           </div>
+
           <div style={{ textAlign: "right" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Shift Status</span>
-            <span style={{ 
+            <span style={{
               background: (propIsPunchedIn ?? localIsPunchedIn) ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
               color: (propIsPunchedIn ?? localIsPunchedIn) ? "#10b981" : "#ef4444",
               padding: "4px 12px",
@@ -114,14 +152,14 @@ const AttendanceTab = ({
             style={{
               flex: 1,
               padding: "16px",
-              background: (propIsPunchedIn ?? localIsPunchedIn) ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+              background: (propIsPunchedIn ?? localIsPunchedIn)
+                ? "rgba(255,255,255,0.05)"
+                : "linear-gradient(135deg, #10b981 0%, #059669 100%)",
               color: "white",
               border: "none",
               borderRadius: "12px",
               cursor: (propIsPunchedIn ?? localIsPunchedIn) ? "default" : "pointer",
-              fontWeight: "bold",
-              fontSize: "1rem",
-              transition: "transform 0.2s"
+              fontWeight: "bold"
             }}
           >
             {loading ? "Processing..." : "PUNCH IN"}
@@ -133,14 +171,14 @@ const AttendanceTab = ({
             style={{
               flex: 1,
               padding: "16px",
-              background: !(propIsPunchedIn ?? localIsPunchedIn) ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
+              background: !(propIsPunchedIn ?? localIsPunchedIn)
+                ? "rgba(255,255,255,0.05)"
+                : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
               color: "white",
               border: "none",
               borderRadius: "12px",
               cursor: !(propIsPunchedIn ?? localIsPunchedIn) ? "default" : "pointer",
-              fontWeight: "bold",
-              fontSize: "1rem",
-              transition: "transform 0.2s"
+              fontWeight: "bold"
             }}
           >
             {loading ? "Processing..." : "PUNCH OUT"}
@@ -149,72 +187,13 @@ const AttendanceTab = ({
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
           <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
-            <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.25rem", fontSize: "0.8rem" }}>First Punch</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchInTime || localPunchInTime || "--:--"}</span>
+            <span style={{ color: "#94a3b8" }}>First Punch</span>
+            <div>{propPunchInTime || localPunchInTime || "--:--:--"}</div>
           </div>
           <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
-            <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.25rem", fontSize: "0.8rem" }}>Last Punch</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchOutTime || localPunchOutTime || "--:--"}</span>
+            <span style={{ color: "#94a3b8" }}>Last Punch</span>
+            <div>{propPunchOutTime || localPunchOutTime || "--:--:--"}</div>
           </div>
-        </div>
-      </div>
-
-      <div className="attendance-history">
-        <h3 style={{ fontSize: "1.25rem", marginBottom: "1.5rem" }}>Monthly Activity</h3>
-        <div style={{ 
-          background: "rgba(30, 41, 59, 0.4)", 
-          borderRadius: "16px", 
-          overflow: "hidden", 
-          border: "1px solid rgba(255,255,255,0.05)" 
-        }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-            <thead>
-              <tr style={{ background: "rgba(255,255,255,0.03)" }}>
-                <th style={{ padding: "16px 20px", color: "#94a3b8", fontWeight: "600", fontSize: "0.9rem" }}>DATE</th>
-                <th style={{ padding: "16px 20px", color: "#94a3b8", fontWeight: "600", fontSize: "0.9rem" }}>IN TIME</th>
-                <th style={{ padding: "16px 20px", color: "#94a3b8", fontWeight: "600", fontSize: "0.9rem" }}>OUT TIME</th>
-                <th style={{ padding: "16px 20px", color: "#94a3b8", fontWeight: "600", fontSize: "0.9rem" }}>STATUS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {attendanceRecords.length > 0 ? attendanceRecords.map((record, index) => (
-                <tr key={index} style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-                  <td style={{ padding: "16px 20px" }}>{record.date}</td>
-                  <td style={{ padding: "16px 20px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      {record.punchInImage && (
-                        <img 
-                          src={`/${record.punchInImage}`} 
-                          alt="In" 
-                          style={{ width: "30px", height: "30px", borderRadius: "4px", objectFit: "cover", border: "1px solid rgba(255,255,255,0.1)" }}
-                        />
-                      )}
-                      {record.punchIn || "--:--"}
-                    </div>
-                  </td>
-                  <td style={{ padding: "16px 20px" }}>{record.punchOut || "--:--"}</td>
-                  <td style={{ padding: "16px 20px" }}>
-                    <span style={{
-                      padding: "4px 10px",
-                      borderRadius: "6px",
-                      fontSize: "0.75rem",
-                      fontWeight: "700",
-                      background: record.attendanceStatus === 'PRESENT' ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
-                      color: record.attendanceStatus === 'PRESENT' ? "#10b981" : "#ef4444"
-                    }}>
-                      {record.attendanceStatus || "LOGGED"}
-                    </span>
-                  </td>
-                </tr>
-              )) : (
-                <tr>
-                  <td colSpan="4" style={{ padding: "40px", textAlign: "center", color: "#64748b" }}>
-                    No records found for the current period.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
         </div>
       </div>
     </div>
