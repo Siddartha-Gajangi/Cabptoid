@@ -23,21 +23,35 @@ const SalaryTab = () => {
   const [showPayroll, setShowPayroll] = useState(false);
 
   const salaryData = {
-    basic: 380000,
-    allowances: 70000,
-    bonus: 25000,
-    deductions: 20000,
+    basic: 45000,
+    hra: 18000,
+    conveyance: 5000,
+    medical: 2500,
+    special: 9500,
+    bonus: 5000,
+    pf: 5400,
+    pt: 200,
+    tds: 1500,
   };
 
-  const netSalary =
+  const totalEarnings =
     salaryData.basic +
-    salaryData.allowances +
-    salaryData.bonus -
-    salaryData.deductions;
+    salaryData.hra +
+    salaryData.conveyance +
+    salaryData.medical +
+    salaryData.special +
+    salaryData.bonus;
+
+  const totalDeductions =
+    salaryData.pf +
+    salaryData.pt +
+    salaryData.tds;
+
+  const netSalary = totalEarnings - totalDeductions;
 
   const history = [
-    { month: 'March 2024', basic: 380000, allowances: 70000 },
-    { month: 'February 2024', basic: 380000, allowances: 65000 },
+    { month: 'March 2024', basic: 45000, total: 73100 },
+    { month: 'February 2024', basic: 45000, total: 72500 },
   ];
 
   return (
@@ -73,13 +87,12 @@ const SalaryTab = () => {
           </div>
 
           {history.map((item, index) => {
-            const total = item.basic + item.allowances;
             return (
               <div className="table-row" key={index}>
                 <span>{item.month}</span>
                 <span>{formatCurrency(item.basic)}</span>
-                <span>{formatCurrency(item.allowances)}</span>
-                <span>{formatCurrency(total)}</span>
+                <span>Fixed Monthly</span>
+                <span>{formatCurrency(item.total)}</span>
               </div>
             );
           })}
@@ -96,16 +109,20 @@ const SalaryTab = () => {
             <span>{formatCurrency(salaryData.basic)}</span>
           </div>
           <div className="table-row">
-            <span>Allowances</span>
-            <span>{formatCurrency(salaryData.allowances)}</span>
+            <span>HRA</span>
+            <span>{formatCurrency(salaryData.hra)}</span>
+          </div>
+          <div className="table-row">
+            <span>Other Allowances</span>
+            <span>{formatCurrency(salaryData.conveyance + salaryData.medical + salaryData.special)}</span>
           </div>
           <div className="table-row">
             <span>Bonus</span>
             <span>{formatCurrency(salaryData.bonus)}</span>
           </div>
           <div className="table-row">
-            <span>Deductions</span>
-            <span>-{formatCurrency(salaryData.deductions)}</span>
+            <span>Deductions (PF/PT/TDS)</span>
+            <span>-{formatCurrency(totalDeductions)}</span>
           </div>
 
           <div className="table-row net">
@@ -119,35 +136,118 @@ const SalaryTab = () => {
         </button>
       </div>
 
-      {/* PREMIUM MODAL */}
+      {/* PREMIUM MODAL / INVOICE */}
       {showPayroll && (
         <div className="payroll-overlay">
-          <div className="payroll-modal">
-
-            <div className="payroll-header">
-              <h2>Payroll Generated</h2>
-              <span className="success-badge">✔</span>
-            </div>
-
-            <div className="payroll-body">
-              <div className="payroll-item">
-                <span>Date</span>
-                <strong>{new Date().toLocaleDateString()}</strong>
+          <div className="payslip-modal">
+            <div className="payslip-container" id="printable-payslip">
+              <div className="payslip-header">
+                <div className="company-info">
+                  <h1 className="company-name">CABPTOID PVT. LTD.</h1>
+                  <p>Bangalore, Karnataka, India</p>
+                </div>
+                <div className="payslip-title">
+                  <h2>Pay Slip</h2>
+                  <p>April 2024</p>
+                </div>
               </div>
 
-              <div className="payroll-item highlight">
-                <span>Net Salary</span>
-                <strong>{formatCurrency(netSalary)}</strong>
+              <div className="employee-info">
+                <div className="info-group">
+                  <label>Employee Name:</label>
+                  <span>{localStorage.getItem("username") || "Employee User"}</span>
+                </div>
+                <div className="info-group">
+                  <label>Employee ID:</label>
+                  <span>EMP-{localStorage.getItem("userId") || "001"}</span>
+                </div>
+                <div className="info-group">
+                  <label>Designation:</label>
+                  <span>Software Engineer</span>
+                </div>
+                <div className="info-group">
+                  <label>Bank A/C No:</label>
+                  <span>XXXX XXXX 5542</span>
+                </div>
+              </div>
+
+              <div className="payslip-grid">
+                <div className="grid-section">
+                  <h3 className="section-title">Earnings</h3>
+                  <div className="grid-item">
+                    <span>Basic Pay</span>
+                    <span>{formatCurrency(salaryData.basic)}</span>
+                  </div>
+                  <div className="grid-item">
+                    <span>HRA</span>
+                    <span>{formatCurrency(salaryData.hra)}</span>
+                  </div>
+                  <div className="grid-item">
+                    <span>Conveyance</span>
+                    <span>{formatCurrency(salaryData.conveyance)}</span>
+                  </div>
+                  <div className="grid-item">
+                    <span>Medical Allowance</span>
+                    <span>{formatCurrency(salaryData.medical)}</span>
+                  </div>
+                  <div className="grid-item">
+                    <span>Special Allowance</span>
+                    <span>{formatCurrency(salaryData.special)}</span>
+                  </div>
+                  <div className="grid-item highlight">
+                    <span>Bonus</span>
+                    <span>{formatCurrency(salaryData.bonus)}</span>
+                  </div>
+                  <div className="grid-footer">
+                    <span>Total Earnings</span>
+                    <span>{formatCurrency(totalEarnings)}</span>
+                  </div>
+                </div>
+
+                <div className="grid-section">
+                  <h3 className="section-title">Deductions</h3>
+                  <div className="grid-item">
+                    <span>Provident Fund (PF)</span>
+                    <span>{formatCurrency(salaryData.pf)}</span>
+                  </div>
+                  <div className="grid-item">
+                    <span>Professional Tax (PT)</span>
+                    <span>{formatCurrency(salaryData.pt)}</span>
+                  </div>
+                  <div className="grid-item">
+                    <span>TDS / Income Tax</span>
+                    <span>{formatCurrency(salaryData.tds)}</span>
+                  </div>
+                  <div className="grid-footer">
+                    <span>Total Deductions</span>
+                    <span>{formatCurrency(totalDeductions)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="net-salary-section">
+                <div className="net-amount">
+                  <span>Net Salary Payable:</span>
+                  <strong>{formatCurrency(netSalary)}</strong>
+                </div>
+                <p className="amount-words">
+                  (In Words: Seventy Three Thousand One Hundred Rupees Only)
+                </p>
+              </div>
+
+              <div className="payslip-footer">
+                <p>This is a computer-generated payslip and does not require a physical signature.</p>
               </div>
             </div>
 
-            <button
-              className="close-btn"
-              onClick={() => setShowPayroll(false)}
-            >
-              Close
-            </button>
-
+            <div className="modal-actions">
+              <button className="print-btn" onClick={() => window.print()}>
+                Download / Print
+              </button>
+              <button className="close-btn" onClick={() => setShowPayroll(false)}>
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

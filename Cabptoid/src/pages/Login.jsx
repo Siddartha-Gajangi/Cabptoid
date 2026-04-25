@@ -15,46 +15,51 @@ function Login() {
     setError('');
     setIsLoading(true);
 
+    // 🛡️ PRE-LOGIN CLEANUP: Clear any stale session data before attempting new login
+    const keysToClear = ['token', 'userId', 'employeeId', 'username', 'loginUsername', 'firstName', 'lastName', 'email'];
+    keysToClear.forEach(k => localStorage.removeItem(k));
+
     try {
-      // Using relative path to backend through Vite proxy (fixes CORS)
+      const trimmedUsername = username.trim();
+      
+      // Using relative path to go through Vite proxy (handles CORS and port issues automatically)
       const response = await fetch('/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: trimmedUsername, password }),
       });
 
-      const data = await response.json().catch(() => ({}));
+      // Handle non-JSON or empty responses gracefully
+      const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new Error(data.message || 'Invalid credentials');
+        // Show specific server error or default to 'Invalid credentials'
+        const errorMsg = (data && data.message) || (typeof data === 'string' ? data : 'Invalid credentials');
+        throw new Error(errorMsg);
       }
 
-      if (!data.token) {
-        throw new Error('Login failed: No token received');
+      if (!data || !data.token) {
+        throw new Error('Login failed: No token received from server');
       }
-
-      // 🛡️ CLEAN OVERLAP DATA (Safe Reset)
-      const keysToClear = ['token', 'userId', 'employeeId', 'username', 'loginUsername'];
-      keysToClear.forEach(k => localStorage.removeItem(k));
 
       // ✅ STORE NEW FRESH DATA
       localStorage.setItem('token', data.token);
-      localStorage.setItem('username', data.username);
+      localStorage.setItem('username', data.username || trimmedUsername);
+      localStorage.setItem('loginUsername', data.username || trimmedUsername); // Scoping key
       localStorage.setItem('firstName', data.firstName || '');
       localStorage.setItem('lastName', data.lastName || '');
       localStorage.setItem('email', data.email || '');
       localStorage.setItem('employeeId', data.employeeId || '');
       localStorage.setItem('userId', data.id || '');
 
-      console.log("Login success");
-      
+      console.log("Login success:", data.username);
       navigate('/dashboard');
 
     } catch (err) {
-      console.error(err);
+      console.error("Login Error:", err.message);
       setError(err.message);
     } finally {
       setIsLoading(false);

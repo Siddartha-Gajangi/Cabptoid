@@ -11,14 +11,13 @@ const AttendanceTab = ({
   attendanceRecords = []
 }) => {
   const [loading, setLoading] = useState(false);
-  const [localIsPunchedIn, setLocalIsPunchedIn] = useState(propIsPunchedIn || false);
-  const [localPunchInTime, setLocalPunchInTime] = useState(propPunchInTime || "");
-  const [localPunchOutTime, setLocalPunchOutTime] = useState(propPunchOutTime || "");
+  const [localIsPunchedIn, setLocalIsPunchedIn] = useState(false);
+  const [localPunchInTime, setLocalPunchInTime] = useState("");
+  const [localPunchOutTime, setLocalPunchOutTime] = useState("");
 
-  // Safe helper to get the ID
-  const getEmpId = () => {
-    return localStorage.getItem("userId") || String(currentUserId);
-  };
+  const isActuallyPunchedIn = propIsPunchedIn !== undefined ? propIsPunchedIn : localIsPunchedIn;
+  const displayPunchInTime = propPunchInTime || localPunchInTime || "--:--:--";
+  const displayPunchOutTime = propPunchOutTime || localPunchOutTime || "--:--:--";
 
   const getCurrentTime = () => {
     const now = new Date();
@@ -35,14 +34,13 @@ const AttendanceTab = ({
       propHandlePunchIn();
       return;
     }
-    // Fallback if prop not handled
+    
     try {
       setLoading(true);
-      const empId = getEmpId();
       const token = localStorage.getItem('token');
       const res = await axios.post(
-        `/attendance/punchin/${empId}`,
-        { employeeId: empId, image: "" },
+        `/attendance/punchin`,
+        { image: "" },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setLocalIsPunchedIn(true);
@@ -60,14 +58,13 @@ const AttendanceTab = ({
       propHandlePunchOut();
       return;
     }
-    // Fallback if prop not handled
+    
     try {
       setLoading(true);
-      const empId = getEmpId();
       const token = localStorage.getItem('token');
       const res = await axios.post(
-        `/attendance/punchout/${empId}`,
-        { employeeId: empId, image: "" },
+        `/attendance/punchout`,
+        { image: "" },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setLocalIsPunchedIn(false);
@@ -100,20 +97,20 @@ const AttendanceTab = ({
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Live Session ID</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "600" }}>{getEmpId()}</span>
+            <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Logged User</span>
+            <span style={{ fontSize: "1.1rem", fontWeight: "600" }}>{localStorage.getItem("username") || "User"}</span>
           </div>
           <div style={{ textAlign: "right" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Shift Status</span>
             <span style={{
-              background: (propIsPunchedIn ?? localIsPunchedIn) ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
-              color: (propIsPunchedIn ?? localIsPunchedIn) ? "#10b981" : "#ef4444",
+              background: isActuallyPunchedIn ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+              color: isActuallyPunchedIn ? "#10b981" : "#ef4444",
               padding: "4px 12px",
               borderRadius: "100px",
               fontSize: "0.85rem",
               fontWeight: "600"
             }}>
-              {(propIsPunchedIn ?? localIsPunchedIn) ? "ACTIVE" : "INACTIVE"}
+              {isActuallyPunchedIn ? "ACTIVE" : "INACTIVE"}
             </span>
           </div>
         </div>
@@ -121,18 +118,17 @@ const AttendanceTab = ({
         <div style={{ display: "flex", gap: "1.5rem" }}>
           <button
             onClick={onPunchIn}
-            disabled={(propIsPunchedIn ?? localIsPunchedIn) || loading}
+            disabled={isActuallyPunchedIn || loading}
             style={{
               flex: 1,
               padding: "16px",
-              background: (propIsPunchedIn ?? localIsPunchedIn) ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+              background: isActuallyPunchedIn ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #10b981 0%, #059669 100%)",
               color: "white",
               border: "none",
               borderRadius: "12px",
-              cursor: (propIsPunchedIn ?? localIsPunchedIn) ? "default" : "pointer",
+              cursor: isActuallyPunchedIn ? "default" : "pointer",
               fontWeight: "bold",
-              fontSize: "1rem",
-              transition: "transform 0.2s"
+              fontSize: "1rem"
             }}
           >
             {loading ? "Processing..." : "PUNCH IN"}
@@ -140,18 +136,17 @@ const AttendanceTab = ({
 
           <button
             onClick={onPunchOut}
-            disabled={!(propIsPunchedIn ?? localIsPunchedIn) || loading}
+            disabled={!isActuallyPunchedIn || loading}
             style={{
               flex: 1,
               padding: "16px",
-              background: !(propIsPunchedIn ?? localIsPunchedIn) ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
+              background: !isActuallyPunchedIn ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
               color: "white",
               border: "none",
               borderRadius: "12px",
-              cursor: !(propIsPunchedIn ?? localIsPunchedIn) ? "default" : "pointer",
+              cursor: !isActuallyPunchedIn ? "default" : "pointer",
               fontWeight: "bold",
-              fontSize: "1rem",
-              transition: "transform 0.2s"
+              fontSize: "1rem"
             }}
           >
             {loading ? "Processing..." : "PUNCH OUT"}
@@ -161,11 +156,11 @@ const AttendanceTab = ({
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
           <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.25rem", fontSize: "0.8rem" }}>First Punch</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchInTime || localPunchInTime || "--:--:--"}</span>
+            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{displayPunchInTime}</span>
           </div>
           <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.25rem", fontSize: "0.8rem" }}>Last Punch</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{propPunchOutTime || localPunchOutTime || "--:--:--"}</span>
+            <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>{displayPunchOutTime}</span>
           </div>
         </div>
       </div>

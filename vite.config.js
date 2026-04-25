@@ -1,4 +1,3 @@
-
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -7,13 +6,14 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/auth': 'http://192.168.0.171:8080',
-      '/attendance': 'http://192.168.0.171:8080',
-      '/tasks': 'http://192.168.0.171:8080',
-      '/leaves': 'http://192.168.0.171:8080',
-      '/users': 'http://192.168.0.171:8080',
-      '/employees': 'http://192.168.0.171:8080',
-      '/uploads': 'http://192.168.0.171:8080',
+      '/auth': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/attendance': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/tasks': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/leaves': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/users': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/employees': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/uploads': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/salary': { target: 'http://127.0.0.1:8080', changeOrigin: true },
     }
   }
 })

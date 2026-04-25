@@ -148,7 +148,7 @@ function Dashboard() {
       const token = localStorage.getItem('token');
       if (!token) return;
       try {
-        const res = await fetch(`/attendance/${currentUserId}`, {
+        const res = await fetch('/attendance/me', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -177,7 +177,7 @@ function Dashboard() {
       const token = localStorage.getItem('token');
       if (!token) return;
       try {
-        const res = await fetch(`/attendance/records/${currentUserId}`, {
+        const res = await fetch('/attendance/records/me', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -238,8 +238,7 @@ function Dashboard() {
         '/users',
         '/employees'
       ];
-      let lastError = null;
-
+      let fetched = false;
       for (const endpoint of endpoints) {
         try {
           const response = await fetch(endpoint, {
@@ -248,7 +247,6 @@ function Dashboard() {
 
           if (response.ok) {
             const data = await response.json();
-            // Try EVERY possible common wrapper name
             const userList = Array.isArray(data) ? data : (
               data.content || data.users || data.employees || data.records ||
               data.results || data.payload || data.data || data.items ||
@@ -258,8 +256,11 @@ function Dashboard() {
             if (userList.length > 0) {
               setActualEmployees(userList);
               setEmployeeError(null);
-              return;
+              fetched = true;
+              break;
             }
+          } else {
+            console.error(`Fetch failed for ${endpoint}: Status ${response.status}`);
           }
         } catch (err) {
           console.error(`Attempt failed for ${endpoint}`);
@@ -267,7 +268,7 @@ function Dashboard() {
       }
 
       // Final Fallback: If still empty but we are logged in, show our own profile as a sign of life
-      if (actualEmployees.length === 0) {
+      if (!fetched) {
         const loginUsername = localStorage.getItem('username');
         if (loginUsername) {
           setActualEmployees([{
@@ -279,7 +280,7 @@ function Dashboard() {
             role: 'Current User'
           }]);
         }
-        setEmployeeError("DB Sync Successful (Data structure may vary)");
+        setEmployeeError("No additional users found in backend.");
       }
     };
 
@@ -520,14 +521,13 @@ function Dashboard() {
     localStorage.setItem('lastCapturedImage', imageData);
 
     const payload = {
-      employeeId: finalEmployeeId,
       image: imageData
     };
 
     try {
-      // 1. Using relative URL for attendance
+      // 1. Using relative URL for attendance (Matched with backend: /attendance/punchin or /attendance/punchout)
       const response = await axios.post(
-        `/attendance/${cameraType === 'in' ? 'punchin' : 'punchout'}/${finalEmployeeId}`,
+        `/attendance/${cameraType === 'in' ? 'punchin' : 'punchout'}`,
         payload,
         {
           headers: {
@@ -543,34 +543,8 @@ function Dashboard() {
       } else {
         alert(`Punch Failed (Status: ${response.status})`);
       }
-    } catch (err) {
-      console.error('Punch Request Failed:', err.response || err);
-
-      // 2. Fallback to POST with body (common for Spring Boot entities)
-      if (err.response?.status === 403 || err.response?.status === 404 || err.response?.status === 405) {
-        try {
-          const fallbackResponse = await axios.post(
-            `/attendance/${cameraType === 'in' ? 'punchin' : 'punchout'}`,
-            { employeeId: finalEmployeeId, image: imageData },
-            {
-              headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-              }
-            }
-          );
-          if (fallbackResponse.status === 200 || fallbackResponse.status === 201) {
-            alert(`Punched ${cameraType === 'in' ? 'In' : 'Out'} successfully! (Sync Path)`);
-            updateLocalAttendanceState(cameraType);
-            return;
-          }
-        } catch (fallbackErr) {
-          console.error('Secondary Path Failed:', fallbackErr.response || fallbackErr);
-        }
-      }
-
       const errMsg = err.response?.data?.message || err.response?.data || err.message;
-      alert(`Access Denied (403): ${errMsg || 'Check Permissions'}`);
+      alert(`Punch Failed: ${errMsg || 'Check Permissions'}`);
     } finally {
       setShowCamera(false);
       if (videoRef.current && videoRef.current.srcObject) {

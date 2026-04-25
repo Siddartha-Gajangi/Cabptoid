@@ -7,13 +7,13 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/auth': 'http://192.168.0.171:8080',
-      '/attendance': 'http://192.168.0.171:8080',
-      '/tasks': 'http://192.168.0.171:8080',
-      '/leaves': 'http://192.168.0.171:8080',
-      '/users': 'http://192.168.0.171:8080',
-      '/employees': 'http://192.168.0.171:8080',
-      '/uploads': 'http://192.168.0.171:8080',
+      '/auth': 'http://127.0.0.1:8080',
+      '/attendance': 'http://127.0.0.1:8080',
+      '/tasks': 'http://127.0.0.1:8080',
+      '/leaves': 'http://127.0.0.1:8080',
+      '/users': 'http://127.0.0.1:8080',
+      '/employees': 'http://127.0.0.1:8080',
+      '/uploads': 'http://127.0.0.1:8080',
     }
   }
 })
