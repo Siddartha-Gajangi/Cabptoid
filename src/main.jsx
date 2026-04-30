@@ -5,7 +5,7 @@ import './index.css'
 import App from './App.jsx'
 
 // 🔌 Global Connection Setup to Backend
-const baseURL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8080';
+const baseURL = import.meta.env.VITE_API_URL || '';
 
 // 1. Configure Axios globally
 axios.defaults.baseURL = baseURL;

@@ -503,6 +503,7 @@ function Dashboard() {
     const endpoint = cameraType === 'in' ? 'punchin' : 'punchout';
     const token = localStorage.getItem('token');
     // Standardize user identification to the numeric ID
+    // Standardize user identification to the numeric ID
     const finalEmployeeId = localStorage.getItem('userId');
 
     if (!finalEmployeeId || finalEmployeeId === 'guest') {
@@ -511,37 +512,28 @@ function Dashboard() {
       return;
     }
 
-    // Temporarily store the image for immediate UI update
-    localStorage.setItem('lastCapturedImage', imageData);
-
-    const payload = {
-      image: imageData
-    };
+    const payload = { image: imageData };
+    const url = `/attendance/${cameraType === 'in' ? 'punchin' : 'punchout'}`;
+    
+    console.log(`Sending Punch ${cameraType} request to: ${url}`);
 
     try {
-      const response = await fetch(`/attendance/${cameraType === 'in' ? 'punchin' : 'punchout'}`, {
-        method: 'POST',
+      const response = await axios.post(url, payload, {
         headers: {
           'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload)
+          'Content-Type': 'application/json'
+        }
       });
 
-      if (response.ok) {
+      if (response.status === 200) {
         alert(`Punched ${cameraType === 'in' ? 'In' : 'Out'} successfully!`);
         updateLocalAttendanceState(cameraType);
-      } else {
-        const errorData = await response.json().catch(() => ({}));
-        const serverMsg = errorData.message || errorData.error || response.statusText;
-        alert(`Punch Failed (Status: ${response.status}): ${serverMsg}`);
       }
     } catch (err) {
       console.error("Punch Error Details:", err);
-      alert(`Punch Failed: Connection Error or Session Expired. ${err.message}`);
+      const serverMsg = err.response?.data?.message || err.message;
+      alert(`Punch Failed: ${serverMsg}`);
     } finally {
-
       setShowCamera(false);
       if (videoRef.current && videoRef.current.srcObject) {
         videoRef.current.srcObject.getTracks().forEach((track) => track.stop());
