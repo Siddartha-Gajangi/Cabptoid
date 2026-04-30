@@ -67,31 +67,57 @@ function Login() {
   };
 
   return (
-    <div className="login-container">
-      <form onSubmit={handleSubmit}>
-        <h2>Employee Portal</h2>
-        {error && <p className="error-message">{error}</p>}
+    <div className="login-wrapper">
+      <div className="login-graphic-side">
+        <div className="graphic-content">
 
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
+          <h1>Empowering your workday.</h1>
+          <p>Sign in to your neo-morphic command center to seamlessly manage your tasks, attendance, leaves, and collaboration all in one beautiful place.</p>
+        </div>
+        <img src="/login_banner.png" alt="Cabptoid 3D Abstract" className="login-hero-img" />
+      </div>
+      <div className="login-form-side">
+        <div className="login-form-container">
+          <form onSubmit={handleSubmit}>
+            <div className="form-header">
+              <img 
+                src="https://cabptoidsolutions.com/assets/images/logo/logo.svg" 
+                alt="Cabptoid logo" 
+                className="login-form-logo"
+              />
+              <p>Welcome back! Please enter your details.</p>
+            </div>
+            
+            {error && <div className="error-message">{error}</div>}
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+            <div className="input-group">
+              <label>Username</label>
+              <input
+                type="text"
+                placeholder="Enter your username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
+            </div>
 
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? "Loading..." : "Login"}
-        </button>
-      </form>
+            <div className="input-group">
+              <label>Password</label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <button type="submit" disabled={isLoading} className="login-btn">
+              {isLoading ? "Authenticating..." : "Sign In"}
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

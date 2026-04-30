@@ -14,12 +14,30 @@ const DashboardOverview = ({
   leaveSummary,
   setActiveTab,
   statusPieData,
-  activityData
+  activityData,
+  userName
 }) => {
   return (
     <>
-      <div className="tab-header">
-        <h1 className="dashboard-title">My Dashboard Overview</h1>
+      <div className="welcome-banner">
+        <div className="welcome-content">
+
+          <h1>Good day, {userName}! Let's Build Beyond.</h1>
+          <p>Welcome to your neo-morphic command center. Here is your summary for today.</p>
+          <div className="welcome-badges">
+            <span className="badge badge-blue">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              {pendingTasks} Tasks Pending
+            </span>
+            <span className="badge badge-green">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              You're doing great!
+            </span>
+          </div>
+        </div>
+        <div className="welcome-graphic">
+          <img src="/welcome_banner.png" alt="3D Neo-morphic Workspace" />
+        </div>
       </div>
 
       <div className="kpi-grid" style={{ marginBottom: '2.5rem' }}>

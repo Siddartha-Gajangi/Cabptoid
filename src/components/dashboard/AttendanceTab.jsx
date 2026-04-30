@@ -46,24 +46,33 @@ const AttendanceTab = ({
         throw new Error("User not authenticated. Please login again.");
       }
 
-      const res = await axios.post(
-        `/attendance/punchin`,
-        { image: "" }, 
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          }
-        }
-      );
+      const response = await fetch(`/attendance/punchin`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          id: localStorage.getItem('userId'),
+          employeeId: localStorage.getItem('userId'),
+          username: localStorage.getItem('username'),
+          image: ""
+        })
+      });
 
-      setLocalIsPunchedIn(true);
-      setLocalPunchInTime(getCurrentTime());
-      alert("Punched in successfully!");
+      if (response.ok) {
+        setLocalIsPunchedIn(true);
+        setLocalPunchInTime(getCurrentTime());
+        alert("Punched in successfully!");
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        alert(`Punch In Failed: ${errorData.message || response.statusText}`);
+      }
 
     } catch (err) {
-      console.error(err);
-      alert(`Error: ${err.response?.data?.message || err.message}`);
+      console.error("Punch In Error Details:", err);
+      alert(`Error: Connection Failed. ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -85,24 +94,33 @@ const AttendanceTab = ({
         throw new Error("User not authenticated. Please login again.");
       }
 
-      const res = await axios.post(
-        `/attendance/punchout`,
-        { image: "" },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          }
-        }
-      );
+      const response = await fetch(`/attendance/punchout`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          id: localStorage.getItem('userId'),
+          employeeId: localStorage.getItem('userId'),
+          username: localStorage.getItem('username'),
+          image: ""
+        })
+      });
 
-      setLocalIsPunchedIn(false);
-      setLocalPunchOutTime(getCurrentTime());
-      alert("Punched out successfully!");
+      if (response.ok) {
+        setLocalIsPunchedIn(false);
+        setLocalPunchOutTime(getCurrentTime());
+        alert("Punched out successfully!");
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        alert(`Punch Out Failed: ${errorData.message || response.statusText}`);
+      }
 
     } catch (err) {
-      console.error(err);
-      alert(`Error: ${err.response?.data?.message || err.message}`);
+      console.error("Punch Out Error Details:", err);
+      alert(`Error: Connection Failed. ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -126,7 +144,7 @@ const AttendanceTab = ({
         flexDirection: "column",
         gap: "2rem"
       }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div className="punch-panel-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Logged User</span>
             <span style={{ fontSize: "1.1rem", fontWeight: "600" }}>
@@ -134,13 +152,13 @@ const AttendanceTab = ({
             </span>
           </div>
 
-          <div style={{ textAlign: "right" }}>
+          <div className="shift-status-container" style={{ textAlign: "right" }}>
             <span style={{ color: "#94a3b8", display: "block", marginBottom: "0.5rem" }}>Shift Status</span>
             <span style={{
               background: isActuallyPunchedIn ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
               color: isActuallyPunchedIn ? "#10b981" : "#ef4444",
               padding: "4px 12px",
-              borderRadius: "100px",
+              borderRadius: "1000px",
               fontSize: "0.85rem",
               fontWeight: "600"
             }}>
@@ -149,7 +167,7 @@ const AttendanceTab = ({
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "1.5rem" }}>
+        <div className="punch-buttons" style={{ display: "flex", gap: "1.5rem" }}>
           <button
             onClick={onPunchIn}
             disabled={isActuallyPunchedIn || loading}
@@ -189,12 +207,12 @@ const AttendanceTab = ({
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+        <div className="punch-info-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
           <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
             <span style={{ color: "#94a3b8" }}>First Punch</span>
             <div>{displayPunchInTime}</div>
           </div>
-          <div style={{ background: "rgba(0,0,0,0.2)", padding: "1.25rem", borderRadius: "12px" }}>
+          <div style={{ background: "rgba(148, 148, 148, 0.2)", padding: "1.25rem", borderRadius: "12px" }}>
             <span style={{ color: "#94a3b8" }}>Last Punch</span>
             <div>{displayPunchOutTime}</div>
           </div>

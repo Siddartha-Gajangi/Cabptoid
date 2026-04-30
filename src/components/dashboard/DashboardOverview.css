@@ -1,16 +1,121 @@
 /* DashboardOverview Specific Styles */
 
-.chart-placeholder {
-  flex: 1;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.15);
+.welcome-banner {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+  background: linear-gradient(135deg, var(--glass-bg) 0%, var(--sidebar-bg) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 32px;
+  padding: 3rem;
+  margin-bottom: 2.5rem;
+  box-shadow: var(--card-shadow);
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.welcome-content {
+  flex: 1;
+  max-width: 55%;
+  z-index: 2;
+  position: relative;
+}
+
+.welcome-pill {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--icon-bg);
+  color: var(--primary-color);
+  border-radius: 30px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+}
+
+.welcome-content h1 {
+  font-size: 2.25rem;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.welcome-content p {
+  font-size: 1.1rem;
   color: var(--text-secondary);
+  margin-bottom: 2rem;
+}
+
+.welcome-badges {
+  display: flex;
   gap: 1rem;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  background: var(--glass-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.badge-blue {
+  color: var(--primary-color);
+  border-left: 4px solid var(--primary-color);
+}
+
+.badge-green {
+  color: #10b981;
+  border-left: 4px solid #10b981;
+}
+
+.welcome-graphic {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  z-index: 1;
+}
+
+.welcome-graphic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%);
+  mask-image: linear-gradient(to right, transparent 0%, black 30%);
+  animation: floatIllustration 6s ease-in-out infinite;
+}
+
+@keyframes floatIllustration {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.02); }
+}
+
+@media (max-width: 900px) {
+  .welcome-banner {
+    flex-direction: column;
+    padding: 2rem;
+    text-align: center;
+  }
+  .welcome-graphic {
+    position: relative;
+    right: 0;
+    transform: none;
+    width: 300px;
+    height: 300px;
+    margin-top: 2rem;
+  }
+  .welcome-badges {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 }
 
 .kpi-card:nth-child(1) { animation-delay: 0.1s; }

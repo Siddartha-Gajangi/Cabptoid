@@ -27,7 +27,48 @@
   color: white;
   border: 4px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 20px 40px -10px rgba(79, 70, 229, 0.4);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+.profile-avatar-large.uploadable {
+  cursor: pointer;
+}
+
+.profile-avatar-large.uploadable:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.5);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.upload-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  backdrop-filter: blur(2px);
+}
+
+.profile-avatar-large.uploadable:hover .upload-overlay {
+  opacity: 1;
+}
+
+.upload-overlay svg {
+  color: white;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
 
 .profile-title-group h2 {
   font-size: 1.75rem;
@@ -47,7 +88,173 @@
   gap: 2rem;
 }
 
+.profile-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.3s ease;
+}
+
+.profile-modal-overlay.full-view {
+  background: rgba(0, 0, 0, 0.9);
+}
+
+.profile-modal-content {
+  width: 90%;
+  max-width: 400px;
+  padding: 2rem;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.modal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.modal-options button {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modal-options button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.02);
+}
+
+.modal-options button.cancel {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+.full-photo-container {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+.full-photo-container img {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: 12px;
+  box-shadow: 0 0 50px rgba(0,0,0,0.5);
+}
+
+.close-full {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.camera-modal-content {
+  width: 90%;
+  max-width: 600px;
+  padding: 2rem;
+  border-radius: 24px;
+}
+
+.camera-view {
+  margin: 1.5rem 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: black;
+  aspect-ratio: 4/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.camera-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.camera-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.crop-modal-content {
+  width: 90%;
+  max-width: 500px;
+  padding: 2rem;
+  border-radius: 24px;
+}
+
+.crop-container {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  margin: 1.5rem 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+
+.crop-controls {
+  padding: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.crop-controls input[type="range"] {
+  width: 100%;
+  accent-color: #818cf8;
+  cursor: pointer;
+}
+
+@keyframes fadeIn {
+
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.initials-large {
+  width: 250px;
+  height: 250px;
+  background: linear-gradient(135deg, #a5b4fc, #4f46e5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6rem;
+  font-weight: 800;
+  color: white;
+}
+
 .info-item label {
+
   display: block;
   font-size: 0.8rem;
   color: #64748b;

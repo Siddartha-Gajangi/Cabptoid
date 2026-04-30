@@ -191,3 +191,26 @@
 .dropdown-item.logout:hover svg {
   color: #f87171;
 }
+
+.mobile-menu-btn {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .dashboard-header {
+    padding: 0 1.5rem;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  .profile-info {
+    display: none;
+  }
+}

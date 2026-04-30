@@ -3,16 +3,25 @@
 .dashboard-container {
   display: flex;
   width: 100%;
-  height: 100vh;
+  max-width: 1440px;
+  height: 94vh;
+  margin: 3vh auto;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
   color: var(--text-primary);
-  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(99, 102, 241, 0.15) 0%, transparent 60%),
-    radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
-    radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
-    rgba(10, 15, 28, 1);
+  background: var(--bg-dark);
   position: relative;
   overflow: hidden;
   user-select: none;
   cursor: default;
+  transition: background-color 0.4s ease;
+}
+
+body:not(.light-mode) .dashboard-container {
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(99, 102, 241, 0.15) 0%, transparent 60%),
+    radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+    rgba(10, 15, 28, 1);
 }
 
 .dashboard-container::before {
@@ -40,10 +49,12 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  min-height: 0;
+  min-width: 0;
 }
 
 .dashboard-content {
-  padding: 2.5rem;
+  padding: 1.5rem 2rem;
 }
 
 .dashboard-title {
@@ -74,10 +85,10 @@
 }
 
 .kpi-card {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
   border-radius: 24px;
   padding: 1.75rem;
   display: flex;
@@ -86,8 +97,7 @@
   transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3),
-    inset 0 0 20px rgba(255, 255, 255, 0.02);
+  box-shadow: var(--card-shadow);
   transform-style: preserve-3d;
   animation: fadeInUp 0.6s ease-out forwards;
   opacity: 0;
@@ -95,19 +105,19 @@
 
 .kpi-card:hover {
   transform: translateY(-8px) rotateX(4deg) rotateY(-4deg);
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(129, 140, 248, 0.4);
+  background: var(--glass-bg);
+  border-color: var(--primary-color);
 }
 
 .kpi-icon {
   width: 60px;
   height: 60px;
-  background: rgba(99, 102, 241, 0.15);
+  background: var(--icon-bg);
   border-radius: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #818cf8;
+  color: var(--primary-color);
 }
 
 .kpi-info { flex: 1; }
@@ -116,38 +126,40 @@
 
 /* Chart Cards */
 .chart-card {
-  background: rgba(30, 41, 59, 0.5);
+  background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
   border-radius: 24px;
   padding: 1.75rem;
   min-height: 380px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--card-shadow);
   animation: fadeInUp 0.8s ease-out forwards;
 }
 
-.chart-card h3 { margin-bottom: 1.5rem; font-size: 1.15rem; font-weight: 600; color: #f1f5f9; }
+.chart-card h3 { margin-bottom: 1.5rem; font-size: 1.15rem; font-weight: 600; color: var(--text-primary); }
 
 /* Tables */
 .attendance-table {
   display: flex;
   flex-direction: column;
   width: 100%;
+  overflow-x: auto;
 }
 
 .attendance-table .table-header {
   display: grid;
   grid-template-columns: 120px 100px 1fr 100px 1fr 100px;
+  min-width: 800px;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--table-bg);
   border-radius: 12px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin-bottom: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -156,16 +168,17 @@
 .attendance-table .table-row {
   display: grid;
   grid-template-columns: 120px 100px 1fr 100px 1fr 100px;
+  min-width: 800px;
   gap: 1rem;
   padding: 1rem 1.5rem;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--glass-border);
   font-size: 0.9rem;
   transition: background 0.2s;
 }
 
-.attendance-table .table-row:hover { background: rgba(255, 255, 255, 0.02); }
-.emp-name { font-weight: 600; color: #818cf8; }
+.attendance-table .table-row:hover { background: var(--table-bg); }
+.emp-name { font-weight: 600; color: var(--primary-color); }
 
 /* Buttons */
 .btn-primary {
@@ -184,9 +197,9 @@
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--input-bg);
   color: var(--text-primary);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
   padding: 0.75rem 1.25rem;
   border-radius: 12px;
   font-weight: 600;
@@ -256,9 +269,9 @@
 .form-group input,
 .form-group select,
 .form-group textarea {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: white;
+  background: var(--input-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
   padding: 0.875rem 1rem;
   border-radius: 12px;
   font-size: 1rem;
@@ -270,8 +283,8 @@
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.2);
 }
 
 .form-actions {
@@ -290,5 +303,17 @@
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
 
 @media (max-width: 900px) {
-  .dashboard-container { flex-direction: column; }
+  .dashboard-content {
+    padding: 1.5rem;
+  }
+  
+  .dashboard-title {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 }

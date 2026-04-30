@@ -24,15 +24,26 @@ import ApplyLeaveModal from '../components/dashboard/ApplyLeaveModal';
 import TaskModal from '../components/dashboard/TaskModal';
 import CameraModal from '../components/dashboard/CameraModal';
 
+import { translations } from '../utils/translations';
+
 function Dashboard() {
   const navigate = useNavigate();
   // Use a more robust user ID for scoping to prevent cross-user contamination
-  const currentUserId = localStorage.getItem('userId'); // Remove fallback that caused 'sid' issue
+  const currentUserId = localStorage.getItem('userId');
+  const currentEmployeeId = localStorage.getItem('employeeId');
+  const currentUsername = localStorage.getItem('username') || localStorage.getItem('loginUsername') || localStorage.getItem('email');
+
   if (!currentUserId || currentUserId === 'guest') {
+
+
+
     // Session is invalid or not yet set
     // In useEffect we will redirect to login
   }
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [language, setLanguage] = useState(localStorage.getItem('language') || 'en');
+  const t = translations[language] || translations.en;
   // const [taskFilter, setTaskFilter] = useState('all'); // Commented out as unused
   // eslint-disable-next-line no-unused-vars
   const [isAddingTask, setIsAddingTask] = useState(false);
@@ -101,207 +112,173 @@ function Dashboard() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
-  // Fetch tasks from backend on mount
+  const fetchLeaveSummary = async () => {
+    const token = localStorage.getItem('token');
+    if (!token || !currentEmployeeId) return;
+    try {
+      const res = await fetch(`/leaves/summary/${currentEmployeeId}`, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+
+
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data) setLeaveSummary(data);
+      }
+    } catch (err) {
+      console.error('Error fetching leave summary:', err);
+    }
+  };
+
+  const fetchLeaveRecords = async () => {
+    const token = localStorage.getItem('token');
+    if (!token || !currentEmployeeId) return;
+    try {
+      const res = await fetch(`/leaves/list/${currentEmployeeId}`, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data) setLeaveRecords(Array.isArray(data) ? data : []);
+      }
+    } catch (err) {
+      console.error('Error fetching leave records:', err);
+    }
+  };
+
+
+
+  const fetchTasks = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch('/tasks', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json'
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setTasks(Array.isArray(data) ? data : []);
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        setError(`Server Error (${response.status}): ${errorData.message || 'Failed to sync tasks'}`);
+      }
+    } catch (err) {
+      console.error('Error fetching tasks:', err);
+      setError('Connection Failed: Is backend running?');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchAttendance = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+      const res = await fetch('/attendance/me', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data) {
+          setAttendanceSummary(data);
+          if (data.records && Array.isArray(data.records)) {
+            const enrichedRecords = data.records.map(r => ({
+              ...r,
+              attendanceStatus: r.attendanceStatus || r.status || 'PRESENT'
+            }));
+            setAttendanceRecords(enrichedRecords);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching attendance summary:', err);
+    }
+  };
+
+  const fetchAttendanceRecords = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+      const res = await fetch('/attendance/records/me', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data) {
+          const rawRecords = Array.isArray(data) ? data : [];
+          const enrichedRecords = rawRecords.map(r => ({
+            ...r,
+            attendanceStatus: r.attendanceStatus || r.status || 'PRESENT'
+          }));
+          setAttendanceRecords(enrichedRecords);
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching attendance records:', err);
+    }
+  };
+
+  const fetchEmployeesList = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    const endpoints = ['/users', '/employees'];
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetch(endpoint, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          const userList = Array.isArray(data) ? data : (
+            data.content || data.users || data.employees || data.records ||
+            data.results || data.payload || data.data || data.items ||
+            data.list || data.userList || []
+          );
+          if (userList.length > 0) {
+            setActualEmployees(userList);
+            setEmployeeError(null);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error(`Attempt failed for ${endpoint}`);
+      }
+    }
+  };
+
+  const fetchCurrentUserProfile = async () => {
+    const token = localStorage.getItem('token');
+    if (!token || !currentUserId) return;
+    try {
+      const response = await fetch(`/users/${currentUserId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setCurrentUserProfile(data);
+      }
+    } catch (err) {
+      console.error('Error fetching profile:', err);
+    }
+  };
+
+  // Fetch data on mount
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentLiveTime(new Date());
     }, 1000);
-
-    const fetchTasks = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
-      setLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetch('/tasks', {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          setTasks(Array.isArray(data) ? data : []);
-        } else if (response.status === 403) {
-          setError("Access Denied (403): Unauthorized access.");
-        } else {
-          const errorData = await response.json().catch(() => ({}));
-          setError(`Server Error (${response.status}): ${errorData.message || 'Failed to sync tasks'}`);
-        }
-      } catch (err) {
-        console.error('Network Error:', err);
-        setError('Connection Failed: Is backend running?');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    const fetchAttendance = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-      try {
-        const res = await fetch('/attendance/me', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data) {
-            setAttendanceSummary(data);
-            // Check if records are included in the same response
-            if (data.records && Array.isArray(data.records)) {
-              const rawRecords = data.records;
-              const enrichedRecords = rawRecords.map(r => {
-                return {
-                  ...r,
-                  attendanceStatus: r.attendanceStatus || r.status || 'PRESENT'
-                };
-              });
-              setAttendanceRecords(enrichedRecords);
-            }
-          }
-        }
-      } catch (err) {
-        console.error('Error fetching attendance summary:', err);
-      }
-    };
-
-    const fetchAttendanceRecords = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-      try {
-        const res = await fetch('/attendance/records/me', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data) {
-            const rawRecords = Array.isArray(data) ? data : [];
-            const enrichedRecords = rawRecords.map(r => {
-              return {
-                ...r,
-                attendanceStatus: r.attendanceStatus || r.status || 'PRESENT'
-              };
-            });
-            setAttendanceRecords(enrichedRecords);
-          }
-        }
-      } catch (err) {
-        console.error('Error fetching attendance records:', err);
-      }
-    };
-
-    const fetchLeaveSummary = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-      try {
-        const res = await fetch(`/leaves/${currentUserId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data) setLeaveSummary(data);
-        }
-      } catch (err) {
-        console.error('Error fetching leave summary:', err);
-      }
-    };
-
-    const fetchLeaveRecords = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-      try {
-        const res = await fetch(`/leaves/records/${currentUserId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data) setLeaveRecords(Array.isArray(data) ? data : []);
-        }
-      } catch (err) {
-        console.error('Error fetching leave records:', err);
-      }
-    };
-
-    const fetchEmployeesList = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-    
-      const endpoints = [
-        '/users',
-        '/employees'
-      ];
-      let lastError = null;
-
-      for (const endpoint of endpoints) {
-        try {
-          const response = await fetch(endpoint, {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-
-          if (response.ok) {
-            const data = await response.json();
-            // Try EVERY possible common wrapper name
-            const userList = Array.isArray(data) ? data : (
-              data.content || data.users || data.employees || data.records ||
-              data.results || data.payload || data.data || data.items ||
-              data.list || data.userList || []
-            );
-
-            if (userList.length > 0) {
-              setActualEmployees(userList);
-              setEmployeeError(null);
-              return;
-            }
-          }
-        } catch (err) {
-          console.error(`Attempt failed for ${endpoint}`);
-        }
-      }
-
-      // Final Fallback: If still empty but we are logged in, show our own profile as a sign of life
-      if (actualEmployees.length === 0) {
-        const loginUsername = localStorage.getItem('username');
-        if (loginUsername) {
-          setActualEmployees([{
-            id: localStorage.getItem('userId') || '1',
-            username: loginUsername,
-            firstName: localStorage.getItem('firstName'),
-            lastName: localStorage.getItem('lastName'),
-            email: localStorage.getItem('email'),
-            role: 'Current User'
-          }]);
-        }
-        setEmployeeError("DB Sync Successful (Data structure may vary)");
-      }
-    };
-
-    const fetchCurrentUserProfile = async () => {
-      const token = localStorage.getItem('token');
-      if (!token || !currentUserId) return;
-      try {
-        // Fetch specific profile data for the current user
-        const response = await fetch(`/users/${currentUserId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setCurrentUserProfile(data);
-        } else {
-          // Fallback if individual fetch fails
-          console.warn(`Individual profile fetch failed for ${currentUserId}`);
-        }
-      } catch (err) {
-        console.error('Error fetching current user profile:', err);
-      }
-    };
 
     // 1. CLEAR LEGACY UNSCOPED KEYS & LARGE IMAGES (Refresh for all users)
     const legacyKeys = ['lastPunchIn', 'lastPunchOut', 'isPunchedIn', 'lastPunchDate', 'lastPunchInDate', 'lastPunchOutDate', 'lastCapturedImage', 'capturedImage'];
@@ -328,6 +305,22 @@ function Dashboard() {
     fetchAttendanceRecords();
     fetchEmployeesList();
     fetchCurrentUserProfile();
+    
+    // Apply theme on mount
+    const savedTheme = localStorage.getItem('darkMode');
+    if (savedTheme === 'false') {
+      document.body.classList.add('light-mode');
+    } else {
+      document.body.classList.remove('light-mode');
+    }
+
+    // Apply RTL for Arabic on mount
+    const savedLang = localStorage.getItem('language');
+    if (savedLang === 'ar') {
+      document.body.dir = 'rtl';
+    } else {
+      document.body.dir = 'ltr';
+    }
 
     // Reset local punch state for specifically this user
     setPunchInTime(localStorage.getItem(`${currentUserId}_lastPunchIn`) || '--:--');
@@ -335,7 +328,8 @@ function Dashboard() {
     setIsPunchedIn(localStorage.getItem(`${currentUserId}_isPunchedIn`) === 'true');
 
     return () => clearInterval(timer);
-  }, [navigate, currentUserId]);
+  }, [navigate, currentUserId, currentUsername]);
+
 
   // Sync punch state from fetched records for the logged-in user
   useEffect(() => {
@@ -440,8 +434,9 @@ function Dashboard() {
 
       ctx.drawImage(video, 0, 0);
 
-      // Reverting to PNG as it was working previously
-      const imageData = canvas.toDataURL('image/png');
+      // Use JPEG with 0.7 quality to significantly reduce payload size
+      // This helps avoid 403/413 errors caused by large Base64 strings
+      const imageData = canvas.toDataURL('image/jpeg', 0.7);
       await performPunch(imageData);
     }
   };
@@ -524,27 +519,29 @@ function Dashboard() {
     };
 
     try {
-      // 1. Using relative URL for attendance (Matched with backend: /attendance/punchin or /attendance/punchout)
-      const response = await axios.post(
-        `/attendance/${cameraType === 'in' ? 'punchin' : 'punchout'}`,
-        payload,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        }
-      );
+      const response = await fetch(`/attendance/${cameraType === 'in' ? 'punchin' : 'punchout'}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
 
-      if (response.status === 200 || response.status === 201) {
+      if (response.ok) {
         alert(`Punched ${cameraType === 'in' ? 'In' : 'Out'} successfully!`);
         updateLocalAttendanceState(cameraType);
       } else {
-        alert(`Punch Failed (Status: ${response.status})`);
+        const errorData = await response.json().catch(() => ({}));
+        const serverMsg = errorData.message || errorData.error || response.statusText;
+        alert(`Punch Failed (Status: ${response.status}): ${serverMsg}`);
       }
-      const errMsg = err.response?.data?.message || err.response?.data || err.message;
-      alert(`Punch Failed: ${errMsg || 'Check Permissions'}`);
+    } catch (err) {
+      console.error("Punch Error Details:", err);
+      alert(`Punch Failed: Connection Error or Session Expired. ${err.message}`);
     } finally {
+
       setShowCamera(false);
       if (videoRef.current && videoRef.current.srcObject) {
         videoRef.current.srcObject.getTracks().forEach((track) => track.stop());
@@ -651,29 +648,38 @@ function Dashboard() {
       const response = await fetch('/leaves/apply', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
+
         body: JSON.stringify({
-          employeeId: currentUserId,
+          employeeId: currentEmployeeId,
+          username: currentUsername,
           fromDate: applyLeaveData.fromDate,
           toDate: applyLeaveData.toDate,
           reason: applyLeaveData.reason,
           status: 'PENDING'
         })
+
+
+
       });
 
       if (response.ok) {
         alert('Leave application submitted successfully!');
         setIsApplyLeaveModalOpen(false);
         setApplyLeaveData({ fromDate: '', toDate: '', reason: '' });
+        // Refresh leave history and summary immediately
+        fetchLeaveSummary();
+        fetchLeaveRecords();
       } else {
-        alert('Failed to submit leave application');
+        const errorText = await response.text();
+        alert(`Failed to submit leave application: ${errorText || response.statusText}`);
       }
     } catch (err) {
       console.error('Error applying for leave:', err);
-      alert('Error submitting leave');
+      alert(`Error submitting leave: ${err.message}`);
     }
+
   };
 
   const renderContent = () => {
@@ -690,6 +696,7 @@ function Dashboard() {
             setActiveTab={setActiveTab}
             statusPieData={statusPieData}
             activityData={activityData}
+            userName={localStorage.getItem('firstName') || currentUsername || 'User'}
           />
         );
       case 'tasks':
@@ -741,6 +748,9 @@ function Dashboard() {
             leaveRecords={leaveRecords}
             monthData={monthData}
             calendarDays={calendarDays}
+            viewingDate={viewingDate}
+            handlePrevMonth={handlePrevMonth}
+            handleNextMonth={handleNextMonth}
           />
         );
       case 'salary':
@@ -748,7 +758,11 @@ function Dashboard() {
       case 'notifications':
         return <NotificationsTab />;
       case 'messages':
-        return <MessagesTab />;
+        return <MessagesTab 
+          actualEmployees={actualEmployees}
+          currentUserId={currentUserId}
+          t={t}
+        />;
       case 'employees':
         return <EmployeesTab
           setActiveTab={setActiveTab}
@@ -768,7 +782,7 @@ function Dashboard() {
           loginUsername={localStorage.getItem('loginUsername')}
         />;
       case 'settings':
-        return <SettingsTab />;
+        return <SettingsTab language={language} setLanguage={setLanguage} t={t} />;
       default:
         return null;
     }
@@ -778,8 +792,11 @@ function Dashboard() {
     <div className="dashboard-container">
       <Sidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => { setActiveTab(tab); setIsSidebarOpen(false); }}
         handleSignOut={handleSignOut}
+        isSidebarOpen={isSidebarOpen}
+        setIsSidebarOpen={setIsSidebarOpen}
+        t={t}
       />
 
       <main className="dashboard-main">
@@ -788,6 +805,9 @@ function Dashboard() {
           setIsProfileOpen={setIsProfileOpen}
           setActiveTab={setActiveTab}
           handleSignOut={handleSignOut}
+          isSidebarOpen={isSidebarOpen}
+          setIsSidebarOpen={setIsSidebarOpen}
+          t={t}
           currentUser={
             currentUserProfile ||
             (actualEmployees || []).find(emp =>
@@ -859,6 +879,8 @@ function Dashboard() {
           canvasRef={canvasRef}
           captureImage={captureImage}
         />
+
+
       </main>
     </div>
   );
